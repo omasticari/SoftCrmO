@@ -34,13 +34,23 @@
       if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
     };
     setTimeout(function () { if (yk) yk.style.display = 'none'; }, 4500);
+    var kabukKul = localStorage.getItem('softcrmo_kabuk_kul') || '';
     window.addEventListener('message', function (ev) {
       var d = ev.data || {};
+      if (d.kullanici) {
+        kabukKul = String(d.kullanici).trim();
+        localStorage.setItem('softcrmo_kabuk_kul', kabukKul);
+      }
       if (d.tip === 'softcrmo_git' && d.url && fr) {
+        var hedef = d.url;
+        if (kabukKul && hedef.indexOf('kullanici=') === -1) {
+          hedef += (hedef.indexOf('?') === -1 ? '?' : '&') + 'kullanici=' + encodeURIComponent(kabukKul);
+        }
         if (yk) { yk.style.display = 'flex'; yk.style.opacity = '1'; }
-        fr.src = d.url;
+        fr.src = hedef;
       }
     });
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
     }
