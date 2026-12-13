@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="theme-color" content="#174ea6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SoftCrmO">
+  <title>SoftCrmO</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #d2e3fc; font-family: "Segoe UI", Arial, sans-serif; }
+    iframe { width: 100%; height: 100%; border: none; display: block; }
+    #yukleniyor { position: fixed; inset: 0; background: #174ea6; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 10; transition: opacity 0.4s; }
+    #yukleniyor img { width: 76px; height: 76px; border-radius: 16px; background: #fff; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    #yukleniyor span { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
+  </style>
+</head>
+<body>
+  <div id="yukleniyor">
+    <img src="./logo.png" alt="SoftCrmO" onerror="this.style.display='none'">
+    <span>SoftCrmO Yükleniyor...</span>
+  </div>
+  <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycby3dyHaxa6BvJgpkPCewlyIzKtp_RqF6HvpLJ8RvdvlqgCBYyKjqV03aWwyPMIUr8Ig/exec" allow="geolocation; microphone; camera"></iframe>
+  <script>
+    var fr = document.getElementById('appFrame');
+    var yk = document.getElementById('yukleniyor');
+    fr.onload = function () {
+      if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
+    };
+    setTimeout(function () { if (yk) yk.style.display = 'none'; }, 4500);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+  </script>
+</body>
+</html>
