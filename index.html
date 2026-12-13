@@ -34,9 +34,17 @@
       if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
     };
     setTimeout(function () { if (yk) yk.style.display = 'none'; }, 4500);
+    window.addEventListener('message', function (ev) {
+      var d = ev.data || {};
+      if (d.tip === 'softcrmo_git' && d.url && fr) {
+        if (yk) { yk.style.display = 'flex'; yk.style.opacity = '1'; }
+        fr.src = d.url;
+      }
+    });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
     }
   </script>
+
 </body>
 </html>
