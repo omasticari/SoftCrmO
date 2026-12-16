@@ -23,10 +23,6 @@
     .akil-radyo-kanal { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; margin-bottom: 4px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #1e293b; cursor: pointer; }
     .akil-radyo-kanal:hover { background: #ecfdf5; border-color: #6ee7b7; }
     .akil-radyo-kanal.aktif { background: #d1fae5; border-color: #16a34a; color: #065f46; }
-    @keyframes sesDalga { 0%, 100% { opacity: 0.3; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
-    .hp-d1 { animation: sesDalga 1s infinite ease-in-out; transform-origin: center; }
-    .hp-d2 { animation: sesDalga 1s 0.3s infinite ease-in-out; transform-origin: center; }
-    #kabuk-radyo-mini { position: fixed; bottom: 14px; right: 14px; z-index: 2147483645; display: none; align-items: center; justify-content: center; width: 42px; height: 42px; background: #dcfce7; border: 2px solid #16a34a; border-radius: 50%; box-shadow: 0 6px 18px rgba(22,163,74,0.38); cursor: pointer; }
   </style>
 </head>
 <body>
@@ -34,14 +30,6 @@
     <img src="./logo.png" alt="SoftCrmO" onerror="this.style.display='none'">
     <span>SoftCrmO Yükleniyor...</span>
   </div>
-
-  <button type="button" id="kabuk-radyo-mini" onclick="radyoPanelToggle()" title="Canlı Radyo Çalıyor">
-   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-135deg)">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#16a34a"/>
-      <path class="hp-d1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-      <path class="hp-d2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-    </svg>
-  </button>
 
   <div id="akil-radyo-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -59,7 +47,7 @@
     </div>
   </div>
 
-  <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbxA9UlS75EUu3YyjxLi-Eq3BgQAS_WqrVHAG4sN7GoGoyGiArZI6pFVFOZASZMLUp9U/exec" allow="geolocation; microphone; camera"></iframe>
+  <iframe id="appFrame" src="https://google.com" allow="geolocation; microphone; camera"></iframe>
 
   <script>
     var fr = document.getElementById('appFrame'), yk = document.getElementById('yukleniyor');
@@ -73,8 +61,7 @@
         durumEl = document.getElementById('akil-radyo-durum'),
         durdurBtn = document.getElementById('akil-radyo-durdur'),
         kapatBtn = document.getElementById('akil-radyo-kapat'),
-        sesSlider = document.getElementById('akil-radyo-ses'),
-        miniBtn = document.getElementById('kabuk-radyo-mini');
+        sesSlider = document.getElementById('akil-radyo-ses');
 
     var P = 'ht' + 'tps://',
         KANALLAR = [
@@ -84,9 +71,12 @@
     var audio = new Audio(); audio.volume = 0.75; var aktifIdx = -1;
 
     function radyoDurumBildir(caliyor) {
-      if (miniBtn) miniBtn.style.display = caliyor ? 'flex' : 'none';
-      if (fr && fr.contentWindow) fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: caliyor }, '*');
+      window._kabukRadyoCaliyor = !!caliyor;
+      if (fr && fr.contentWindow) fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: !!caliyor }, '*');
     }
+    fr.addEventListener('load', function () {
+      if (fr.contentWindow) fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: !!window._kabukRadyoCaliyor }, '*');
+    });
 
     function listeyiCiz() {
       listeEl.innerHTML = KANALLAR.map(function (k, i) {
