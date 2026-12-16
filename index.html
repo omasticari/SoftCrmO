@@ -7,10 +7,14 @@
   <title>SoftCrmO</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #d2e3fc; font-family: "Segoe UI", Arial, sans-serif; }
     iframe { width: 100%; height: 100%; border: none; display: block; }
+    #yukleniyor { position: fixed; inset: 0; background: #174ea6; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 999997; transition: opacity 0.4s; }
+    #yukleniyor img { width: 76px; height: 76px; border-radius: 16px; background: #fff; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    #yukleniyor span { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
     #akil-radyo-panel { position: fixed; top: 54px; right: 14px; z-index: 999999; width: 270px; background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 12px 32px rgba(15,23,42,0.32); border-top: 4px solid #16a34a; display: none; }
     .akil-radyo-kanal { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; margin-bottom: 4px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #1e293b; cursor: pointer; }
     .akil-radyo-kanal.aktif { background: #d1fae5; border-color: #16a34a; color: #065f46; }
@@ -21,6 +25,11 @@
   </style>
 </head>
 <body>
+  <div id="yukleniyor">
+    <img src="./logo.png" alt="SoftCrmO" onerror="this.style.display='none'">
+    <span>SoftCrmO Yükleniyor...</span>
+  </div>
+
   <button type="button" id="kabuk-radyo-mini" onclick="radyoPanelToggle()" title="Canlı Radyo Çalıyor">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-135deg)">
       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#16a34a"/>
@@ -48,7 +57,12 @@
   <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbxA9UlS75EUu3YyjxLi-Eq3BgQAS_WqrVHAG4sN7GoGoyGiArZI6pFVFOZASZMLUp9U/exec"></iframe>
 
   <script>
-    var fr = document.getElementById('appFrame');
+    var fr = document.getElementById('appFrame'), yk = document.getElementById('yukleniyor');
+    fr.onload = function () {
+      if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
+    };
+    setTimeout(function () { if (yk) yk.style.display = 'none'; }, 4500);
+
     var panel = document.getElementById('akil-radyo-panel'),
         listeEl = document.getElementById('akil-radyo-liste'),
         durumEl = document.getElementById('akil-radyo-durum'),
@@ -111,6 +125,7 @@
       if (d.tip === 'softcrmo_git' && d.url && fr) {
         var hedef = d.url;
         if (kabukKul && hedef.indexOf('kullanici=') === -1) hedef += (hedef.indexOf('?') === -1 ? '?' : '&') + 'kullanici=' + encodeURIComponent(kabukKul);
+        if (yk) { yk.style.display = 'flex'; yk.style.opacity = '1'; }
         fr.src = hedef;
       }
     });
