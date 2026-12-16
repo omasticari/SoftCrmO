@@ -82,6 +82,7 @@
           { ad: 'Alem FM', url: P + 'turkmedya.' + 'radyotvonline.net/alemfmaac' }
         ];
     var audio = new Audio(); audio.volume = 0.75; var aktifIdx = -1;
+    var kabukKul = localStorage.getItem('softcrmo_kabuk_kul') || '';
 
     function radyoDurumBildir(caliyor) {
       window._kabukRadyoCaliyor = !!caliyor;
@@ -89,7 +90,15 @@
       if (fr && fr.contentWindow) fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: !!caliyor }, '*');
     }
     fr.addEventListener('load', function () {
-      if (fr.contentWindow) fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: !!window._kabukRadyoCaliyor }, '*');
+      if (!fr.contentWindow) return;
+      fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: !!window._kabukRadyoCaliyor }, '*');
+      var k = (kabukKul || '').toLowerCase();
+      if (k) {
+        try {
+          var kayitliRenk = JSON.parse(localStorage.getItem('softcrmo_renkler_' + k) || 'null');
+          if (kayitliRenk) fr.contentWindow.postMessage({ tip: 'softcrmo_renk_uygula', renkler: kayitliRenk }, '*');
+        } catch (e) {}
+      }
     });
 
     function listeyiCiz() {
@@ -122,11 +131,15 @@
     kapatBtn.onclick = function () { panel.style.display = 'none'; };
     listeyiCiz();
 
-    var kabukKul = localStorage.getItem('softcrmo_kabuk_kul') || '';
     window.addEventListener('message', function (ev) {
       var d = ev.data || {};
       if (d.tip === 'softcrmo_radyo_toggle') { window.radyoPanelToggle(); return; }
       if (d.kullanici) { kabukKul = String(d.kullanici).trim(); localStorage.setItem('softcrmo_kabuk_kul', kabukKul); }
+      if (d.tip === 'softcrmo_renk_guncelle' && d.renkler) {
+        var rk = String(d.kullanici || kabukKul || '').trim().toLowerCase();
+        if (rk) try { localStorage.setItem('softcrmo_renkler_' + rk, JSON.stringify(d.renkler)); } catch (e) {}
+        return;
+      }
       if (d.tip === 'softcrmo_git' && d.url && fr) {
         var hedef = d.url;
         if (kabukKul && hedef.indexOf('kullanici=') === -1) hedef += (hedef.indexOf('?') === -1 ? '?' : '&') + 'kullanici=' + encodeURIComponent(kabukKul);
