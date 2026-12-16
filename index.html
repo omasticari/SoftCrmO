@@ -4,32 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <meta name="theme-color" content="#174ea6">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="SoftCrmO">
   <title>SoftCrmO</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo.png">
-  <link rel="apple-touch-icon" href="./logo.png">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #d2e3fc; font-family: "Segoe UI", Arial, sans-serif; }
     iframe { width: 100%; height: 100%; border: none; display: block; }
-    #yukleniyor { position: fixed; inset: 0; background: #174ea6; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 10; transition: opacity 0.4s; }
-    #yukleniyor img { width: 76px; height: 76px; border-radius: 16px; background: #fff; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
-    #yukleniyor span { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
-    #akil-radyo-panel { position: fixed; top: 54px; right: 14px; z-index: 2147483646; width: 275px; background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 12px 32px rgba(15,23,42,0.32); border-top: 4px solid #16a34a; display: none; }
+    #akil-radyo-panel { position: fixed; top: 54px; right: 14px; z-index: 999999; width: 270px; background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 12px 32px rgba(15,23,42,0.32); border-top: 4px solid #16a34a; display: none; }
     .akil-radyo-kanal { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; margin-bottom: 4px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #1e293b; cursor: pointer; }
-    .akil-radyo-kanal:hover { background: #ecfdf5; border-color: #6ee7b7; }
     .akil-radyo-kanal.aktif { background: #d1fae5; border-color: #16a34a; color: #065f46; }
+    @keyframes sesDalga { 0%, 100% { opacity: 0.3; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
+    .hp-d1 { animation: sesDalga 1s infinite ease-in-out; transform-origin: center; }
+    .hp-d2 { animation: sesDalga 1s 0.3s infinite ease-in-out; transform-origin: center; }
+    #kabuk-radyo-mini { position: fixed; bottom: 14px; right: 14px; z-index: 999998; display: none; align-items: center; justify-content: center; width: 42px; height: 42px; background: #dcfce7; border: 2px solid #16a34a; border-radius: 50%; box-shadow: 0 6px 18px rgba(22,163,74,0.38); cursor: pointer; }
   </style>
 </head>
 <body>
-  <div id="yukleniyor">
-    <img src="./logo.png" alt="SoftCrmO" onerror="this.style.display='none'">
-    <span>SoftCrmO Yükleniyor...</span>
-  </div>
+  <button type="button" id="kabuk-radyo-mini" onclick="radyoPanelToggle()" title="Canlı Radyo Çalıyor">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-135deg)">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#16a34a"/>
+      <path class="hp-d1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path class="hp-d2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </svg>
+  </button>
 
   <div id="akil-radyo-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -39,8 +37,8 @@
         <button type="button" id="akil-radyo-kapat" style="width:22px;height:22px;border-radius:50%;border:none;background:#f1f5f9;color:#475569;font-weight:900;cursor:pointer">✕</button>
       </div>
     </div>
-    <div id="akil-radyo-durum" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:6px">Kanal seçin, arka planda kesintisiz çalsın</div>
-    <div id="akil-radyo-liste" style="max-height:220px;overflow-y:auto"></div>
+    <div id="akil-radyo-durum" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:6px">Kanal seçin, kesintisiz çalsın</div>
+    <div id="akil-radyo-liste"></div>
     <div style="margin-top:8px;display:flex;align-items:center;gap:6px">
       <span style="font-size:12px">🔊</span>
       <input type="range" id="akil-radyo-ses" min="0" max="1" step="0.05" value="0.75" style="flex:1;cursor:pointer">
@@ -50,18 +48,14 @@
   <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbxA9UlS75EUu3YyjxLi-Eq3BgQAS_WqrVHAG4sN7GoGoyGiArZI6pFVFOZASZMLUp9U/exec"></iframe>
 
   <script>
-    var fr = document.getElementById('appFrame'), yk = document.getElementById('yukleniyor');
-    fr.onload = function () {
-      if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
-    };
-    setTimeout(function () { if (yk) yk.style.display = 'none'; }, 4500);
-
+    var fr = document.getElementById('appFrame');
     var panel = document.getElementById('akil-radyo-panel'),
         listeEl = document.getElementById('akil-radyo-liste'),
         durumEl = document.getElementById('akil-radyo-durum'),
         durdurBtn = document.getElementById('akil-radyo-durdur'),
         kapatBtn = document.getElementById('akil-radyo-kapat'),
-        sesSlider = document.getElementById('akil-radyo-ses');
+        sesSlider = document.getElementById('akil-radyo-ses'),
+        miniBtn = document.getElementById('kabuk-radyo-mini');
 
     var P = 'ht' + 'tps://',
         KANALLAR = [
@@ -72,6 +66,7 @@
 
     function radyoDurumBildir(caliyor) {
       window._kabukRadyoCaliyor = !!caliyor;
+      if (miniBtn) miniBtn.style.display = caliyor ? 'flex' : 'none';
       if (fr && fr.contentWindow) fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: !!caliyor }, '*');
     }
     fr.addEventListener('load', function () {
@@ -112,23 +107,13 @@
     window.addEventListener('message', function (ev) {
       var d = ev.data || {};
       if (d.tip === 'softcrmo_radyo_toggle') { window.radyoPanelToggle(); return; }
-      if (d.kullanici) {
-        kabukKul = String(d.kullanici).trim();
-        localStorage.setItem('softcrmo_kabuk_kul', kabukKul);
-      }
+      if (d.kullanici) { kabukKul = String(d.kullanici).trim(); localStorage.setItem('softcrmo_kabuk_kul', kabukKul); }
       if (d.tip === 'softcrmo_git' && d.url && fr) {
         var hedef = d.url;
-        if (kabukKul && hedef.indexOf('kullanici=') === -1) {
-          hedef += (hedef.indexOf('?') === -1 ? '?' : '&') + 'kullanici=' + encodeURIComponent(kabukKul);
-        }
-        if (yk) { yk.style.display = 'flex'; yk.style.opacity = '1'; }
+        if (kabukKul && hedef.indexOf('kullanici=') === -1) hedef += (hedef.indexOf('?') === -1 ? '?' : '&') + 'kullanici=' + encodeURIComponent(kabukKul);
         fr.src = hedef;
       }
     });
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
-    }
   </script>
 </body>
 </html>
