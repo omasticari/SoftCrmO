@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <meta name="theme-color" content="#174ea6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SoftCrmO">
   <title>SoftCrmO</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo.png">
@@ -59,7 +62,9 @@
   <script>
     var fr = document.getElementById('appFrame'), yk = document.getElementById('yukleniyor');
     fr.onload = function () {
-      if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
+      setTimeout(function () {
+        if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
+      }, 900);
     };
     setTimeout(function () { if (yk) yk.style.display = 'none'; }, 4500);
 
@@ -129,6 +134,10 @@
         fr.src = hedef;
       }
     });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
   </script>
 </body>
 </html>
