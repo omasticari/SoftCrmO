@@ -57,7 +57,7 @@
     </div>
   </div>
 
-  <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbxA9UlS75EUu3YyjxLi-Eq3BgQAS_WqrVHAG4sN7GoGoyGiArZI6pFVFOZASZMLUp9U/exec"></iframe>
+  <iframe id="appFrame" src="https://google.com"></iframe>
 
   <script>
     var fr = document.getElementById('appFrame'), yk = document.getElementById('yukleniyor');
@@ -93,11 +93,15 @@
       if (!fr.contentWindow) return;
       fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: !!window._kabukRadyoCaliyor }, '*');
       var k = (kabukKul || '').toLowerCase();
+      var kayitliRenk = null;
       if (k) {
-        try {
-          var kayitliRenk = JSON.parse(localStorage.getItem('softcrmo_renkler_' + k) || 'null');
-          if (kayitliRenk) fr.contentWindow.postMessage({ tip: 'softcrmo_renk_uygula', renkler: kayitliRenk }, '*');
-        } catch (e) {}
+        try { kayitliRenk = JSON.parse(localStorage.getItem('softcrmo_renkler_' + k) || 'null'); } catch (e) {}
+      }
+      if (!kayitliRenk) {
+        try { kayitliRenk = JSON.parse(localStorage.getItem('softcrmo_renkler_son') || 'null'); } catch (e) {}
+      }
+      if (kabukKul || kayitliRenk) {
+        fr.contentWindow.postMessage({ tip: 'softcrmo_renk_uygula', kullanici: kabukKul, renkler: kayitliRenk }, '*');
       }
     });
 
@@ -137,7 +141,10 @@
       if (d.kullanici) { kabukKul = String(d.kullanici).trim(); localStorage.setItem('softcrmo_kabuk_kul', kabukKul); }
       if (d.tip === 'softcrmo_renk_guncelle' && d.renkler) {
         var rk = String(d.kullanici || kabukKul || '').trim().toLowerCase();
-        if (rk) try { localStorage.setItem('softcrmo_renkler_' + rk, JSON.stringify(d.renkler)); } catch (e) {}
+        try {
+          if (rk) localStorage.setItem('softcrmo_renkler_' + rk, JSON.stringify(d.renkler));
+          localStorage.setItem('softcrmo_renkler_son', JSON.stringify(d.renkler));
+        } catch (e) {}
         return;
       }
       if (d.tip === 'softcrmo_git' && d.url && fr) {
