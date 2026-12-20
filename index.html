@@ -57,53 +57,46 @@
     </div>
   </div>
 
-  <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbxA9UlS75EUu3YyjxLi-Eq3BgQAS_WqrVHAG4sN7GoGoyGiArZI6pFVFOZASZMLUp9U/exec"></iframe>
+  <iframe id="appFrame" src="https://google.com"></iframe>
 
   <script>
-    var fr = document.getElementById('appFrame'), yk = document.getElementById('yukleniyor');
-    fr.onload = function () {
-      setTimeout(function () {
-        if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
-      }, 900);
-    };
-    setTimeout(function () { if (yk) yk.style.display = 'none'; }, 4500);
-
-    var panel = document.getElementById('akil-radyo-panel'),
+    var fr = document.getElementById('appFrame'),
+        yk = document.getElementById('yukleniyor'),
+        panel = document.getElementById('akil-radyo-panel'),
         listeEl = document.getElementById('akil-radyo-liste'),
         durumEl = document.getElementById('akil-radyo-durum'),
-        durdurBtn = document.getElementById('akil-radyo-durdur'),
-        kapatBtn = document.getElementById('akil-radyo-kapat'),
-        sesSlider = document.getElementById('akil-radyo-ses'),
         miniBtn = document.getElementById('kabuk-radyo-mini');
 
-    var P = 'ht' + 'tps://',
-        KANALLAR = [
-          { ad: 'PowerTürk', url: P + 'listen.' + 'powerapp.com.tr/powerturk/mpeg/icecast.audio' },
-          { ad: 'Alem FM', url: P + 'turkmedya.' + 'radyotvonline.net/alemfmaac' }
-        ];
-    var audio = new Audio(); audio.volume = 0.75; var aktifIdx = -1;
-    var kabukKul = localStorage.getItem('softcrmo_kabuk_kul') || '';
+    var KANALLAR = [
+      { ad: 'PowerTürk', url: 'https://powerapp.com.tr' },
+      { ad: 'Alem FM', url: 'https://radyotvonline.net' }
+    ];
+    var audio = new Audio(), aktifIdx = -1, kabukKul = localStorage.getItem('softcrmo_kabuk_kul') || '';
+    audio.volume = 0.75;
 
     function radyoDurumBildir(caliyor) {
       window._kabukRadyoCaliyor = !!caliyor;
       if (miniBtn) miniBtn.style.display = caliyor ? 'flex' : 'none';
       if (fr && fr.contentWindow) fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: !!caliyor }, '*');
     }
+
     fr.addEventListener('load', function () {
+      setTimeout(function () {
+        if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
+      }, 900);
+
       if (!fr.contentWindow) return;
-      fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: !!window._kabukRadyoCaliyor }, '*');
-      var k = (kabukKul || '').toLowerCase();
-      var kayitliRenk = null;
-      if (k) {
-        try { kayitliRenk = JSON.parse(localStorage.getItem('softcrmo_renkler_' + k) || 'null'); } catch (e) {}
-      }
-      if (!kayitliRenk) {
-        try { kayitliRenk = JSON.parse(localStorage.getItem('softcrmo_renkler_son') || 'null'); } catch (e) {}
-      }
+      radyoDurumBildir(window._kabukRadyoCaliyor);
+
+      var k = kabukKul.toLowerCase(), kayitliRenk = null;
+      try {
+        kayitliRenk = JSON.parse((k && localStorage.getItem('softcrmo_renkler_' + k)) || localStorage.getItem('softcrmo_renkler_son') || 'null');
+      } catch (e) {}
       if (kabukKul || kayitliRenk) {
         fr.contentWindow.postMessage({ tip: 'softcrmo_renk_uygula', kullanici: kabukKul, renkler: kayitliRenk }, '*');
       }
     });
+    setTimeout(function () { if (yk) yk.style.display = 'none'; }, 4500);
 
     function listeyiCiz() {
       listeEl.innerHTML = KANALLAR.map(function (k, i) {
@@ -126,13 +119,13 @@
       });
     }
 
-    durdurBtn.onclick = function () {
+    document.getElementById('akil-radyo-durdur').onclick = function () {
       audio.pause(); audio.src = ''; aktifIdx = -1; radyoDurumBildir(false);
       durumEl.style.color = '#64748b'; durumEl.textContent = '⏹ Yayın durduruldu'; listeyiCiz();
     };
-    sesSlider.oninput = function () { audio.volume = Number(this.value); };
+    document.getElementById('akil-radyo-ses').oninput = function () { audio.volume = Number(this.value); };
     window.radyoPanelToggle = function () { panel.style.display = (panel.style.display === 'block') ? 'none' : 'block'; };
-    kapatBtn.onclick = function () { panel.style.display = 'none'; };
+    document.getElementById('akil-radyo-kapat').onclick = function () { panel.style.display = 'none'; };
     listeyiCiz();
 
     window.addEventListener('message', function (ev) {
