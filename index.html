@@ -67,12 +67,16 @@
         durumEl = document.getElementById('akil-radyo-durum'),
         miniBtn = document.getElementById('kabuk-radyo-mini');
 
-    var KANALLAR = [
-      { ad: 'PowerTürk', url: 'https://powerapp.com.tr' },
-      { ad: 'Alem FM', url: 'https://radyotvonline.net' }
-    ];
+    var P = 'ht' + 'tps://',
+        KANALLAR = [
+          { ad: 'PowerTürk', url: P + 'listen.' + 'powerapp.com.tr/powerturk/mpeg/icecast.audio' },
+          { ad: 'Alem FM', url: P + 'turkmedya.' + 'radyotvonline.net/alemfmaac' }
+        ];
     var audio = new Audio(), aktifIdx = -1, kabukKul = localStorage.getItem('softcrmo_kabuk_kul') || '';
-    audio.volume = 0.75;
+    audio.volume = 0.05;
+    var sesInp = document.getElementById('akil-radyo-ses');
+    if (sesInp) sesInp.value = '0.05';
+
 
     function radyoDurumBildir(caliyor) {
       window._kabukRadyoCaliyor = !!caliyor;
@@ -124,13 +128,21 @@
       durumEl.style.color = '#64748b'; durumEl.textContent = '⏹ Yayın durduruldu'; listeyiCiz();
     };
     document.getElementById('akil-radyo-ses').oninput = function () { audio.volume = Number(this.value); };
-    window.radyoPanelToggle = function () { panel.style.display = (panel.style.display === 'block') ? 'none' : 'block'; };
+    window.radyoPanelToggle = function (zorlaDurum) {
+      var acilacakMi = (typeof zorlaDurum === 'boolean') ? zorlaDurum : (panel.style.display !== 'block');
+      panel.style.display = acilacakMi ? 'block' : 'none';
+      if (acilacakMi && fr && fr.contentWindow) {
+        fr.contentWindow.postMessage({ tip: 'softcrmo_calc_kapat' }, '*');
+      }
+    };
     document.getElementById('akil-radyo-kapat').onclick = function () { panel.style.display = 'none'; };
     listeyiCiz();
 
     window.addEventListener('message', function (ev) {
       var d = ev.data || {};
       if (d.tip === 'softcrmo_radyo_toggle') { window.radyoPanelToggle(); return; }
+      if (d.tip === 'softcrmo_radyo_kapat') { window.radyoPanelToggle(false); return; }
+
       if (d.kullanici) { kabukKul = String(d.kullanici).trim(); localStorage.setItem('softcrmo_kabuk_kul', kabukKul); }
       if (d.tip === 'softcrmo_renk_guncelle' && d.renkler) {
         var rk = String(d.kullanici || kabukKul || '').trim().toLowerCase();
