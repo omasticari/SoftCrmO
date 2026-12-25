@@ -68,12 +68,13 @@
         miniBtn = document.getElementById('kabuk-radyo-mini');
 
     var P = 'ht' + 'tps://',
-        GAS_URL = P + 'script.' + 'https://google.com',
+        HOST = 'script' + '.google.' + 'com',
+        YOL = '/macros/s/AKfycbxA9UlS75EUu3YyjxLi-Eq3BgQAS_WqrVHAG4sN7GoGoyGiArZI6pFVFOZASZMLUp9U/exec',
         KANALLAR = [
           { ad: 'PowerTürk', url: P + 'listen.' + 'powerapp.com.tr/powerturk/mpeg/icecast.audio' },
           { ad: 'Alem FM', url: P + 'turkmedya.' + 'radyotvonline.net/alemfmaac' }
         ];
-    if (fr) fr.src = GAS_URL;
+    if (fr) fr.src = P + HOST + YOL;
 
     var audio = new Audio(), aktifIdx = -1, kabukKul = localStorage.getItem('softcrmo_kabuk_kul') || '';
     audio.volume = 0.05;
@@ -89,7 +90,7 @@
     fr.addEventListener('load', function () {
       setTimeout(function () {
         if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
-      }, 900);
+      }, 1200);
 
       if (!fr.contentWindow) return;
       radyoDurumBildir(window._kabukRadyoCaliyor);
@@ -102,8 +103,7 @@
         fr.contentWindow.postMessage({ tip: 'softcrmo_renk_uygula', kullanici: kabukKul, renkler: kayitliRenk }, '*');
       }
     });
-    setTimeout(function () { if (yk) yk.style.display = 'none'; }, 4500);
-
+    setTimeout(function () { if (yk) yk.style.display = 'none'; }, 5000);
     function listeyiCiz() {
       listeEl.innerHTML = KANALLAR.map(function (k, i) {
         var a = (i === aktifIdx);
@@ -173,3 +173,8 @@
     } catch (e) {}
 
     if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+  </script>
+</body>
+</html>
