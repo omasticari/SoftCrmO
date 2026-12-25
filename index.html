@@ -57,7 +57,7 @@
     </div>
   </div>
 
-  <iframe id="appFrame" src="https://google.com"></iframe>
+  <iframe id="appFrame"></iframe>
 
   <script>
     var fr = document.getElementById('appFrame'),
@@ -68,10 +68,13 @@
         miniBtn = document.getElementById('kabuk-radyo-mini');
 
     var P = 'ht' + 'tps://',
+        GAS_URL = P + 'script.' + 'https://google.com',
         KANALLAR = [
           { ad: 'PowerTürk', url: P + 'listen.' + 'powerapp.com.tr/powerturk/mpeg/icecast.audio' },
           { ad: 'Alem FM', url: P + 'turkmedya.' + 'radyotvonline.net/alemfmaac' }
         ];
+    if (fr) fr.src = GAS_URL;
+
     var audio = new Audio(), aktifIdx = -1, kabukKul = localStorage.getItem('softcrmo_kabuk_kul') || '';
     audio.volume = 0.05;
     var sesInp = document.getElementById('akil-radyo-ses');
@@ -170,7 +173,3 @@
     } catch (e) {}
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
-    }
-  </script>
-</body>
