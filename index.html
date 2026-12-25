@@ -57,7 +57,7 @@
     </div>
   </div>
 
-  <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbxA9UlS75EUu3YyjxLi-Eq3BgQAS_WqrVHAG4sN7GoGoyGiArZI6pFVFOZASZMLUp9U/exec"></iframe>
+  <iframe id="appFrame" src="https://google.com"></iframe>
 
   <script>
     var fr = document.getElementById('appFrame'),
@@ -163,6 +163,11 @@
       if (e.touches && e.touches.length > 1) e.preventDefault();
     }, { passive: false });
     document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    try {
+      if (screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
+      }
+    } catch (e) {}
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
