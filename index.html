@@ -101,29 +101,40 @@
       if (kabukKul && hedef.indexOf('kullanici=') === -1) {
         hedef += (hedef.indexOf('?') === -1 ? '?' : '&') + 'kullanici=' + encodeURIComponent(kabukKul);
       }
+      var mobilMi = window.innerWidth <= 600;
+      var bLow = String(baslik || '').toLocaleLowerCase('tr-TR');
+      var profilMi = /profil/.test(bLow);
+      var formMu = /(form|ekle|profil|senet|teklif|muhasebe|demirbaş|demirbas|fatura|makbuz|sözleşme|sozlesme|dava|talep|operasyon)/.test(bLow);
+      var hedefGen = mobilMi ? '100%' : (profilMi ? '470px' : (formMu ? '510px' : '800px'));
+      var hedefYuk = mobilMi ? '100dvh' : (formMu ? 'min(88vh, 720px)' : '92vh');
+
       var kap = document.createElement('div');
       kap.id = 'kabukUstModal';
-      kap.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:2147483647;display:flex;justify-content:center;align-items:center;padding:8px;';
+      kap.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);backdrop-filter:blur(3px);z-index:2147483647;display:flex;justify-content:center;align-items:center;padding:' + (mobilMi ? '0' : '10px') + ';';
+
       var kutu = document.createElement('div');
-      kutu.style.cssText = 'background:#fff;width:100%;max-width:760px;height:94vh;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(0,0,0,0.45);';
+      kutu.style.cssText = 'background:#eef3fb;width:100%;max-width:' + hedefGen + ';height:' + hedefYuk + ';border-radius:' + (mobilMi ? '0' : '12px') + ';overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.5);';
+
       var ust = document.createElement('div');
       ust.style.cssText = 'background:#1e293b;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;flex-shrink:0;';
       ust.innerHTML = '<span>📋 ' + (baslik || 'Form') + '</span>';
+
       var kBtn = document.createElement('button');
       kBtn.type = 'button';
       kBtn.textContent = '✕ Kapat';
       kBtn.style.cssText = 'background:#ef4444;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;';
       kBtn.onclick = function () { kabukUstFormKapat({ yenile: false }); };
       ust.appendChild(kBtn);
+
       var mFr = document.createElement('iframe');
-      mFr.style.cssText = 'width:100%;flex:1;border:none;background:#f1f5f9;';
+      mFr.style.cssText = 'width:100%;flex:1;border:none;background:#eef3fb;';
       mFr.src = hedef;
+
       kutu.appendChild(ust);
       kutu.appendChild(mFr);
       kap.appendChild(kutu);
       document.body.appendChild(kap);
     }
-
     function kabukUstFormKapat(detay) {
       var kap = document.getElementById('kabukUstModal');
       if (kap) kap.remove();
@@ -133,6 +144,7 @@
         } catch (e) {}
       }
     }
+
     fr.addEventListener('load', function () {
       setTimeout(function () {
         if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
