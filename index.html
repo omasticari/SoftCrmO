@@ -87,6 +87,56 @@
       if (fr && fr.contentWindow) fr.contentWindow.postMessage({ tip: 'softcrmo_radyo_durum', caliyor: !!caliyor }, '*');
     }
 
+    function kabukUstFormAc(baslik, url) {
+      var eski = document.getElementById('kabukUstModal');
+      if (eski) eski.remove();
+      var hedef = url;
+      if (kabukKul && hedef.indexOf('kullanici=') === -1) {
+        hedef += (hedef.indexOf('?') === -1 ? '?' : '&') + 'kullanici=' + encodeURIComponent(kabukKul);
+      }
+
+      var kap = document.createElement('div');
+      kap.id = 'kabukUstModal';
+      kap.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:2147483647;display:flex;justify-content:center;align-items:center;padding:8px;';
+
+      var kutu = document.createElement('div');
+      kutu.style.cssText = 'background:#fff;width:100%;max-width:760px;height:94vh;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(0,0,0,0.45);';
+
+      var ust = document.createElement('div');
+      ust.style.cssText = 'background:#1e293b;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;flex-shrink:0;';
+      ust.innerHTML = '<span>📋 ' + (baslik || 'Form') + '</span>';
+
+      var kBtn = document.createElement('button');
+      kBtn.type = 'button';
+      kBtn.textContent = '✕ Kapat';
+      kBtn.style.cssText = 'background:#ef4444;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;';
+      kBtn.onclick = function () { kabukUstFormKapat({ yenile: false }); };
+      ust.appendChild(kBtn);
+
+      var mFr = document.createElement('iframe');
+      mFr.style.cssText = 'width:100%;flex:1;border:none;background:#f1f5f9;';
+      mFr.src = hedef;
+
+      kutu.appendChild(ust);
+      kutu.appendChild(mFr);
+      kap.appendChild(kutu);
+      document.body.appendChild(kap);
+    }
+
+    function kabukUstFormKapat(detay) {
+      var kap = document.getElementById('kabukUstModal');
+      if (kap) kap.remove();
+      if (fr && fr.contentWindow) {
+        try {
+          fr.contentWindow.postMessage({
+            tip: 'SOFTCRM_MODAL_KAPAT',
+            yenile: !!(detay && detay.yenile),
+            unvan: (detay && detay.unvan) || ''
+          }, '*');
+        } catch (e) {}
+      }
+    }
+
     fr.addEventListener('load', function () {
       setTimeout(function () {
         if (yk) { yk.style.opacity = '0'; setTimeout(function () { yk.style.display = 'none'; }, 400); }
@@ -104,6 +154,7 @@
       }
     });
     setTimeout(function () { if (yk) yk.style.display = 'none'; }, 5000);
+
     function listeyiCiz() {
       listeEl.innerHTML = KANALLAR.map(function (k, i) {
         var a = (i === aktifIdx);
@@ -124,7 +175,6 @@
         radyoDurumBildir(false); durumEl.style.color = '#dc2626'; durumEl.textContent = '⚠️ Kanal şu an kapalı.';
       });
     }
-
     document.getElementById('akil-radyo-durdur').onclick = function () {
       audio.pause(); audio.src = ''; aktifIdx = -1; radyoDurumBildir(false);
       durumEl.style.color = '#64748b'; durumEl.textContent = '⏹ Yayın durduruldu'; listeyiCiz();
@@ -152,6 +202,14 @@
           if (rk) localStorage.setItem('softcrmo_renkler_' + rk, JSON.stringify(d.renkler));
           localStorage.setItem('softcrmo_renkler_son', JSON.stringify(d.renkler));
         } catch (e) {}
+        return;
+      }
+      if (d.tip === 'SOFTCRM_FORM_USTU_AC' && d.url) {
+        kabukUstFormAc(d.baslik, d.url);
+        return;
+      }
+      if (d.tip === 'SOFTCRM_MODAL_KAPAT') {
+        kabukUstFormKapat(d);
         return;
       }
       if (d.tip === 'softcrmo_git' && d.url && fr) {
